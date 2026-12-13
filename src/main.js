@@ -9,10 +9,9 @@ import { testMirrorControl } from "./systems/mirrorControlTest.js";
 import { testLightBeam } from "./entities/lightBeamTest.js";
 import { testLightCollectorSystem } from "./systems/lightCollectorTest.js";
 import { testLightDetection } from "./systems/lightDetectionTest.js";
+import { testScoreSystem } from "./systems/scoreSystemTest.js";
 
-console.log("================================");
-console.log("       EMBER HELIOSTAT");
-console.log("================================");
+console.log("===== EMBER HELIOSTAT =====");
 
 testGameStates();
 testCanvasRendering();
@@ -26,7 +25,6 @@ testMirrorControl();
 testLightBeam();
 testLightCollectorSystem();
 testLightDetection();
+testScoreSystem();
 
-console.log("================================");
-console.log("ALL TESTS COMPLETED SUCCESSFULLY!");
-console.log("================================");
+console.log("===== ALL TESTS COMPLETED =====");
