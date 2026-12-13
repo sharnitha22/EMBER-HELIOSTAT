@@ -11,13 +11,15 @@ import { testLightCollectorSystem } from "./systems/lightCollectorTest.js";
 import { testLightDetection } from "./systems/lightDetectionTest.js";
 import { testScoreSystem } from "./systems/scoreSystemTest.js";
 import { testTimerSystem } from "./systems/timerTest.js";
+import { testLevelManager } from "./levels/levelTest.js";
+import { testCollisionSystem } from "./systems/collisionTest.js";
+import { testLevelConfig } from "./levels/levelConfigTest.js";
 
 console.log("===== EMBER HELIOSTAT =====");
 
 testGameStates();
 testCanvasRendering();
 testGameEntities();
-
 initializeInput();
 
 testPlayerMovement();
@@ -28,5 +30,8 @@ testLightCollectorSystem();
 testLightDetection();
 testScoreSystem();
 testTimerSystem();
+testLevelManager();
+testCollisionSystem();
+testLevelConfig();
 
 console.log("===== ALL TESTS COMPLETED =====");
