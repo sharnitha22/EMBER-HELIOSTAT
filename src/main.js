@@ -16,6 +16,7 @@ import { testCollisionSystem } from "./systems/collisionTest.js";
 import { testLevelConfig } from "./levels/levelConfigTest.js";
 import { testHazard } from "./entities/hazardTest.js";
 import { testPauseSystem } from "./systems/pauseTest.js";
+import { testGameHUD } from "./ui/hudTest.js";
 
 console.log("===== EMBER HELIOSTAT =====");
 
@@ -37,5 +38,6 @@ testCollisionSystem();
 testLevelConfig();
 testHazard();
 testPauseSystem();
+testGameHUD();
 
 console.log("===== ALL TESTS COMPLETED =====");
