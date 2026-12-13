@@ -10,6 +10,7 @@ import { testLightBeam } from "./entities/lightBeamTest.js";
 import { testLightCollectorSystem } from "./systems/lightCollectorTest.js";
 import { testLightDetection } from "./systems/lightDetectionTest.js";
 import { testScoreSystem } from "./systems/scoreSystemTest.js";
+import { testTimerSystem } from "./systems/timerTest.js";
 
 console.log("===== EMBER HELIOSTAT =====");
 
@@ -26,5 +27,6 @@ testLightBeam();
 testLightCollectorSystem();
 testLightDetection();
 testScoreSystem();
+testTimerSystem();
 
 console.log("===== ALL TESTS COMPLETED =====");
