@@ -1,28 +1,26 @@
 export function handlePlayerMovement(player, keys, canvas) {
-    if (keys.ArrowUp || keys.w || keys.W) {
-        player.move("up");
+    if (!player || !canvas) return;
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (keys.ArrowUp || keys.w || keys.W || keys.KeyW) moveY -= 1;
+    if (keys.ArrowDown || keys.s || keys.S || keys.KeyS) moveY += 1;
+    if (keys.ArrowLeft || keys.a || keys.A || keys.KeyA) moveX -= 1;
+    if (keys.ArrowRight || keys.d || keys.D || keys.KeyD) moveX += 1;
+
+    if (moveX !== 0 || moveY !== 0) {
+        const magnitude = Math.hypot(moveX, moveY);
+        moveX /= magnitude;
+        moveY /= magnitude;
+
+        player.x += moveX * player.speed;
+        player.y += moveY * player.speed;
+
+        if (moveX < 0) player.facing = "left";
+        if (moveX > 0) player.facing = "right";
     }
 
-    if (keys.ArrowDown || keys.s || keys.S) {
-        player.move("down");
-    }
-
-    if (keys.ArrowLeft || keys.a || keys.A) {
-        player.move("left");
-    }
-
-    if (keys.ArrowRight || keys.d || keys.D) {
-        player.move("right");
-    }
-
-    // Keep the player inside the canvas
-    player.x = Math.max(
-        0,
-        Math.min(player.x, canvas.width - player.width)
-    );
-
-    player.y = Math.max(
-        0,
-        Math.min(player.y, canvas.height - player.height)
-    );
+    player.x = Math.max(0, Math.min(player.x, canvas.width - player.width));
+    player.y = Math.max(62, Math.min(player.y, canvas.height - player.height));
 }
