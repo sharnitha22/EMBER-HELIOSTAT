@@ -14,6 +14,7 @@ import { testTimerSystem } from "./systems/timerTest.js";
 import { testLevelManager } from "./levels/levelTest.js";
 import { testCollisionSystem } from "./systems/collisionTest.js";
 import { testLevelConfig } from "./levels/levelConfigTest.js";
+import { testHazard } from "./entities/hazardTest.js";
 
 console.log("===== EMBER HELIOSTAT =====");
 
@@ -33,5 +34,6 @@ testTimerSystem();
 testLevelManager();
 testCollisionSystem();
 testLevelConfig();
+testHazard();
 
 console.log("===== ALL TESTS COMPLETED =====");
