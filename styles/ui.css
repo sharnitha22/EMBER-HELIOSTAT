@@ -1,0 +1,10 @@
+
+.game-header,
+.game-footer {
+    padding: 12px;
+}
+
+#game-screen {
+    border-radius: 8px;
+    overflow: hidden;
+}
