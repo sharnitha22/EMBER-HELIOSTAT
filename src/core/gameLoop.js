@@ -1,5 +1,5 @@
-
 import { GAME_CONFIG } from "../config/gameConfig.js";
+import { LEVEL_CONFIG } from "../levels/levelConfig.js";
 
 import { Player } from "../entities/player.js";
 import { Mirror } from "../entities/mirror.js";
@@ -44,12 +44,17 @@ function createObjects() {
     mirror = new Mirror(350, 220);
     beam = new LightBeam(385, 226, 450, 0);
 
-    collectors = [
-        new LightCollector(650, 200),
-        new LightCollector(750, 350)
+    const levelConfig = LEVEL_CONFIG[gameState.currentLevel] || LEVEL_CONFIG[1];
+    const collectorPositions = [
+        [650, 200],
+        [750, 200]
     ];
 
-    hazards = gameState.currentLevel === 2
+    collectors = collectorPositions
+        .slice(0, levelConfig.collectorCount)
+        .map(([x, y]) => new LightCollector(x, y));
+
+    hazards = levelConfig.hazards
         ? [
             new CharcoalHazard(250, 120, 2),
             new CharcoalHazard(550, 300, 3)
@@ -62,8 +67,6 @@ function createObjects() {
 }
 
 function update(deltaTime) {
-
-    // FIX: Check Escape before returning from paused state.
     const escapePressed = Boolean(keys.Escape);
 
     if (escapePressed && !escapeWasPressed) {
@@ -72,26 +75,17 @@ function update(deltaTime) {
 
     escapeWasPressed = escapePressed;
 
-    // Stop gameplay updates while paused.
-    if (gameState.currentState === GAME_STATES.PAUSED) {
-        return;
-    }
+    if (gameState.currentState === GAME_STATES.PAUSED) return;
 
-    // Move to Level 2 after completing Level 1.
     if (gameState.currentState === GAME_STATES.LEVEL_COMPLETE) {
         if (keys.KeyN && !nextLevelWasPressed) {
             nextLevelWasPressed = true;
             startGameLoop(2);
         }
-
-        if (!keys.KeyN) {
-            nextLevelWasPressed = false;
-        }
-
+        if (!keys.KeyN) nextLevelWasPressed = false;
         return;
     }
 
-    // Restart after winning or losing.
     if (
         gameState.currentState === GAME_STATES.WON ||
         gameState.currentState === GAME_STATES.LOST
@@ -100,56 +94,34 @@ function update(deltaTime) {
             restartWasPressed = true;
             startGameLoop(gameState.currentLevel);
         }
-
-        if (!keys.KeyR) {
-            restartWasPressed = false;
-        }
-
+        if (!keys.KeyR) restartWasPressed = false;
         return;
     }
 
-    if (gameState.currentState !== GAME_STATES.PLAYING) {
-        return;
-    }
+    if (gameState.currentState !== GAME_STATES.PLAYING) return;
 
-    // Player and mirror controls.
     handlePlayerMovement(player, keys, canvas);
     handleMirrorControl(mirror, keys);
 
-    // Update light beam.
     beam.x = mirror.x + mirror.width / 2;
     beam.y = mirror.y + mirror.height / 2;
     beam.rotate(mirror.angle);
 
-    // Update moving objects.
     updateLightCollectors(collectors, canvas.width);
     hazards.forEach(hazard => hazard.update(canvas.width));
-
-    // Detect light reaching collectors.
     updateLightDetection(beam, collectors);
 
     collectors.forEach((collector, index) => {
-        if (
-            collector.illuminated &&
-            !previousIllumination[index]
-        ) {
+        if (collector.illuminated && !previousIllumination[index]) {
             addScore(10);
         }
-
         previousIllumination[index] = collector.illuminated;
     });
 
-    // Game timer.
     timerElapsed += deltaTime;
-
     if (timerElapsed >= 1000) {
         const seconds = Math.floor(timerElapsed / 1000);
-
-        gameState.timeRemaining = Math.max(
-            0,
-            gameState.timeRemaining - seconds
-        );
-
+        gameState.timeRemaining = Math.max(0, gameState.timeRemaining - seconds);
         timerElapsed %= 1000;
     }
 
@@ -158,18 +130,12 @@ function update(deltaTime) {
         return;
     }
 
-    // Hazard collision detection.
     collisionCooldown -= deltaTime;
-
     if (collisionCooldown <= 0) {
-        const hit = hazards.some(
-            hazard => checkCollision(player, hazard)
-        );
-
+        const hit = hazards.some(hazard => checkCollision(player, hazard));
         if (hit) {
             loseLife();
             collisionCooldown = 1000;
-
             if (gameState.lives <= 0) {
                 changeGameState(GAME_STATES.LOST);
                 return;
@@ -177,11 +143,7 @@ function update(deltaTime) {
         }
     }
 
-    // Level completion.
-    if (
-        collectors.length > 0 &&
-        collectors.every(collector => collector.illuminated)
-    ) {
+    if (collectors.length > 0 && collectors.every(collector => collector.illuminated)) {
         if (gameState.currentLevel === 1) {
             changeGameState(GAME_STATES.LEVEL_COMPLETE);
         } else {
@@ -189,15 +151,11 @@ function update(deltaTime) {
         }
     }
 
-    // Restart current level.
     if (keys.KeyR && !restartWasPressed) {
         restartWasPressed = true;
         startGameLoop(gameState.currentLevel);
     }
-
-    if (!keys.KeyR) {
-        restartWasPressed = false;
-    }
+    if (!keys.KeyR) restartWasPressed = false;
 }
 
 function render() {
@@ -205,43 +163,27 @@ function render() {
 
     beam.draw(context);
     mirror.draw(context);
-
     collectors.forEach(collector => collector.draw(context));
     hazards.forEach(hazard => hazard.draw(context));
-
     player.draw(context);
     drawGameHUD(context, canvas);
 
     if (gameState.currentState === GAME_STATES.PAUSED) {
         drawGameMessage(context, canvas, "GAME PAUSED");
     }
-
     if (gameState.currentState === GAME_STATES.LEVEL_COMPLETE) {
-        drawGameMessage(
-            context,
-            canvas,
-            "LEVEL 1 COMPLETE - PRESS N"
-        );
+        drawGameMessage(context, canvas, "LEVEL 1 COMPLETE");
     }
-
     if (gameState.currentState === GAME_STATES.WON) {
         drawGameMessage(context, canvas, "YOU WIN!");
     }
-
     if (gameState.currentState === GAME_STATES.LOST) {
-        drawGameMessage(
-            context,
-            canvas,
-            "GAME OVER - PRESS R"
-        );
+        drawGameMessage(context, canvas, "GAME OVER");
     }
 }
 
 function gameLoop(timestamp) {
-    const deltaTime = lastTime
-        ? timestamp - lastTime
-        : 0;
-
+    const deltaTime = lastTime ? timestamp - lastTime : 0;
     lastTime = timestamp;
 
     update(deltaTime);
@@ -262,11 +204,14 @@ export function startGameLoop(level = 1) {
         canvas.width = GAME_CONFIG.canvas.width;
         canvas.height = GAME_CONFIG.canvas.height;
         context = canvas.getContext("2d");
+
+        if (!context) {
+            console.error("Could not create the game canvas context.");
+            return;
+        }
     }
 
-    if (animationId) {
-        cancelAnimationFrame(animationId);
-    }
+    if (animationId) cancelAnimationFrame(animationId);
 
     startGame(level);
     createObjects();
@@ -277,6 +222,5 @@ export function startGameLoop(level = 1) {
     restartWasPressed = false;
 
     animationId = requestAnimationFrame(gameLoop);
-
     console.log("LEVEL", level, "STARTED!");
 }
